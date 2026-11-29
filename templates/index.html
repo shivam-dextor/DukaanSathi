@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DukaanSathi | Shop Management</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Sidebar -->
+
+        <aside class="sidebar">
+
+            <h2>🛍️ DukaanSathi</h2>
+
+            <nav>
+    <a href="#dashboard" class="active">🏠 Dashboard</a>
+
+    <a href="#inventory">📦 Inventory</a>
+
+    <a href="#sales">💰 Sales</a>
+
+    <a href="#customers">👥 Customers</a>
+
+    <a href="#voice">🎤 Voice Assistant</a>
+</nav>
+            <div class="sidebar-bottom">
+                <p>Smart Shop Management</p>
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+
+        <main class="main-content">
+
+            <header>
+
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Welcome back! Manage your shop easily.</p>
+                </div>
+
+                <div class="profile">
+                    👤 Shopkeeper
+                </div>
+
+            </header>
+
+
+            <!-- Statistics Cards -->
+
+            <section class="stats" id="dashboard">
+
+                <div class="card">
+                    <h3>Total Sales</h3>
+                    <h2 id="totalSales">₹{{ total_sales }}</h2>
+                    <p>Today's revenue</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Products</h3>
+                    <h2 id="totalProducts">{{ total_products }}</h2>
+                    <p>Products in inventory</p>
+                </div>
+
+                <div class="card">
+                    <h3>Pending Udhaar</h3>
+                    <h2 id="totalUdhaar">₹{{ total_udhaar }}</h2>
+                    <p>Customer payments</p>
+                </div>
+
+            </section>
+
+
+            <!-- Quick Actions -->
+
+            <section class="quick-actions">
+
+                <h2>Quick Actions</h2>
+
+                <div class="actions">
+
+                    <button onclick="addSale()">
+                        + Add Sale
+                    </button>
+
+                    <button onclick="addProduct()">
+                        + Add Product
+                    </button>
+
+                    <button onclick="addUdhaar()">
+                        + Add Udhaar
+                    </button>
+
+                </div>
+
+            </section>
+
+            <section class="product-section">
+    <h2>📦 Add New Product</h2>
+
+    <section class="sales-section">
+
+    <h2>💰 Record New Sale</h2>
+
+    <section class="customer-section">
+    <h2>👤 Add New Customer</h2>
+
+    <section class="udhaar-section">
+    <h2>💰 Record Customer Udhaar</h2>
+
+    <form action="{{ url_for('add_udhaar_route') }}" method="POST">
+
+        <select name="customer_id" required>
+            <option value="">Select Customer</option>
+
+            {% for customer in customers %}
+            <option value="{{ customer.id }}">
+                {{ customer.name }}
+            </option>
+            {% endfor %}
+
+        </select>
+
+        <input
+            type="number"
+            name="amount"
+            placeholder="Enter Udhaar Amount"
+            min="0.01"
+            step="0.01"
+            required
+        >
+
+        <button type="submit">Add Udhaar</button>
+
+    </form>
+</section>
+
+    <form action="{{ url_for('add_customer_route') }}" method="POST">
+
+        <input
+            type="text"
+            name="name"
+            placeholder="Enter Customer Name"
+            required
+        >
+
+        <button type="submit">Add Customer</button>
+
+    </form>
+</section>
+
+<section class="customer-list" id="customers">
+    <h2>📋 Customer Udhaar Details</h2>
+
+    <table>
+        <tr>
+            <th>Customer ID</th>
+            <th>Customer Name</th>
+            <th>Pending Udhaar</th>
+        </tr>
+
+        {% for customer in customers %}
+        <tr>
+            <td>{{ customer.id }}</td>
+            <td>{{ customer.name }}</td>
+            <td>₹{{ customer.udhaar }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+</section>
+
+<section class="payment-section">
+    <h2>💵 Receive Udhaar Payment</h2>
+
+    <form action="{{ url_for('pay_udhaar_route') }}" method="POST">
+
+        <select name="customer_id" required>
+            <option value="">Select Customer</option>
+
+            {% for customer in customers %}
+            <option value="{{ customer.id }}">
+                {{ customer.name }}
+            </option>
+            {% endfor %}
+
+        </select>
+
+        <input
+            type="number"
+            name="amount"
+            placeholder="Enter Payment Amount"
+            min="0.01"
+            step="0.01"
+            required
+        >
+
+        <button type="submit">Receive Payment</button>
+
+    </form>
+</section>
+
+    <section class="sales-history" id="sales">
+
+    <h2>📊 Sales History</h2>
+
+    <table>
+        <tr>
+            <th>Sale ID</th>
+            <th>Amount</th>
+            <th>Date</th>
+        </tr>
+
+        {% for sale in sales %}
+        <tr>
+            <td>{{ sale.id }}</td>
+            <td>₹{{ sale.amount }}</td>
+            <td>{{ sale.date }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</section>
+
+    <form action="{{ url_for('add_sale_route') }}" method="POST">
+
+        <input
+            type="number"
+            name="amount"
+            placeholder="Enter Sale Amount"
+            step="0.01"
+            min="0.01"
+            required
+        >
+
+        <button type="submit">Save Sale</button>
+
+    </form>
+
+</section>
+
+    <form action="{{ url_for('add_product_route') }}" method="POST">
+
+        <input
+            type="text"
+            name="name"
+            placeholder="Product Name"
+            required
+        >
+
+        <input
+            type="number"
+            name="price"
+            placeholder="Product Price"
+            step="0.01"
+            min="0.01"
+            required
+        >
+
+        <input
+            type="number"
+            name="quantity"
+            placeholder="Product Quantity"
+            min="0"
+            required
+        >
+
+        <button type="submit">Save Product</button>
+
+    </form>
+</section>
+
+<section class="product-list" id="inventory">
+    <h2>📦 Available Products</h2>
+
+    <table>
+        <tr>
+            <th>Product Name</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for product in products %}
+        <tr>
+            <td>{{ product.name }}</td>
+            <td>₹{{ product.price }}</td>
+            <td>{{ product.quantity }}</td>
+     <td>
+    <a href="{{ url_for('edit_product_route', product_id=product.id) }}">
+        <button type="button">Edit</button>
+    </a>
+
+    <a href="{{ url_for('delete_product_route', product_id=product.id) }}">
+        <button type="button">Delete</button>
+    </a>
+</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+</section>
+
+            <!-- Voice Assistant -->
+
+            <section class="voice-section" id="voice">
+
+                <h2>🎤 DukaanSathi Voice Assistant</h2>
+
+                <p>
+                    Apni shop ko Hindi voice commands se manage karein.
+                </p>
+
+                <button id="voiceBtn" onclick="startListening()">
+                    🎙️ Start Speaking
+                </button>
+
+                <p id="voiceResult">
+                    Your command will appear here...
+                </p>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>
