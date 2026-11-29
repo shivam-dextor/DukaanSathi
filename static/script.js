@@ -232,3 +232,90 @@ console.log("Product name:", productName);
 
     recognition.start();
 }
+// Add Udhaar without page reload
+const udhaarForm = document.getElementById("udhaarForm");
+
+if (udhaarForm) {
+    udhaarForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const formData = new FormData(udhaarForm);
+
+        try {
+            const response = await fetch(udhaarForm.action, {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                console.error(data.message);
+                return;
+            }
+
+            // Update dashboard total
+            document.getElementById("totalUdhaar").innerText =
+                "₹" + data.total_udhaar;
+
+            // Update selected customer's row
+            const row = document.querySelector(
+                `#customerTable tr[data-customer-id="${data.customer_id}"]`
+            );
+
+            if (row) {
+                row.querySelector(".customer-udhaar").innerText =
+                    "₹" + data.customer_udhaar;
+            }
+
+            udhaarForm.reset();
+
+        } catch (error) {
+            console.error("Error adding udhaar:", error);
+        }
+    });
+}
+
+// Receive Udhaar without page reload
+const payUdhaarForm = document.getElementById("payUdhaarForm");
+
+if (payUdhaarForm) {
+    payUdhaarForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const formData = new FormData(payUdhaarForm);
+
+        try {
+            const response = await fetch(payUdhaarForm.action, {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                console.error(data.message);
+                return;
+            }
+
+            // Update dashboard total
+            document.getElementById("totalUdhaar").innerText =
+                "₹" + data.total_udhaar;
+
+            // Update customer's pending udhaar
+            const row = document.querySelector(
+                `#customerTable tr[data-customer-id="${data.customer_id}"]`
+            );
+
+            if (row) {
+                row.querySelector(".customer-udhaar").innerText =
+                    "₹" + data.customer_udhaar;
+            }
+
+            payUdhaarForm.reset();
+
+        } catch (error) {
+            console.error("Error receiving payment:", error);
+        }
+    });
+}

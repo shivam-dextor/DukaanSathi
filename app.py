@@ -157,11 +157,30 @@ def add_udhaar_route():
     amount = request.form.get("amount")
 
     if not customer_id or not amount:
-        return "Please fill all fields!", 400
+        return jsonify({
+            "success": False,
+            "message": "Please fill all fields!"
+        }), 400
 
-    add_udhaar(int(customer_id), float(amount))
+    customer_id = int(customer_id)
+    amount = float(amount)
 
-    return redirect(url_for("home"))
+    add_udhaar(customer_id, amount)
+
+    customers = get_customers()
+
+    customer = next(
+        (c for c in customers if c["id"] == customer_id),
+        None
+    )
+
+    return jsonify({
+        "success": True,
+        "customer_id": customer_id,
+        "customer_udhaar": customer["udhaar"],
+        "total_udhaar": get_total_udhaar(),
+        "message": "Udhaar added successfully!"
+    })
 
 @app.route("/pay-udhaar", methods=["POST"])
 def pay_udhaar_route():
@@ -169,14 +188,36 @@ def pay_udhaar_route():
     amount = request.form.get("amount")
 
     if not customer_id or not amount:
-        return "Please fill all fields!", 400
+        return jsonify({
+            "success": False,
+            "message": "Please fill all fields!"
+        }), 400
 
-    updated = pay_udhaar(int(customer_id), float(amount))
+    customer_id = int(customer_id)
+    amount = float(amount)
+
+    updated = pay_udhaar(customer_id, amount)
 
     if updated == 0:
-        return "Invalid customer or payment exceeds pending udhaar!", 400
+        return jsonify({
+            "success": False,
+            "message": "Invalid customer or payment exceeds pending udhaar!"
+        }), 400
 
-    return redirect(url_for("home"))
+    customers = get_customers()
+
+    customer = next(
+        (c for c in customers if c["id"] == customer_id),
+        None
+    )
+
+    return jsonify({
+        "success": True,
+        "customer_id": customer_id,
+        "customer_udhaar": customer["udhaar"],
+        "total_udhaar": get_total_udhaar(),
+        "message": "Payment received successfully!"
+    })
 if __name__ == "__main__":
     create_tables()
     app.run(host="0.0.0.0", port=5000, debug=True)

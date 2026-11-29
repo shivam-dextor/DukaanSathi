@@ -118,7 +118,7 @@
     <section class="udhaar-section">
     <h2>💰 Record Customer Udhaar</h2>
 
-    <form action="{{ url_for('add_udhaar_route') }}" method="POST">
+    <form id="udhaarForm" action="{{ url_for('add_udhaar_route') }}" method="POST">
 
         <select name="customer_id" required>
             <option value="">Select Customer</option>
@@ -162,7 +162,7 @@
 <section class="customer-list" id="customers">
     <h2>📋 Customer Udhaar Details</h2>
 
-    <table>
+    <table id="customerTable">
         <tr>
             <th>Customer ID</th>
             <th>Customer Name</th>
@@ -170,10 +170,10 @@
         </tr>
 
         {% for customer in customers %}
-        <tr>
+        <tr data-customer-id="{{ customer.id }}">
             <td>{{ customer.id }}</td>
             <td>{{ customer.name }}</td>
-            <td>₹{{ customer.udhaar }}</td>
+            <td class="customer-udhaar">₹{{ customer.udhaar }}</td>
         </tr>
         {% endfor %}
 
@@ -183,7 +183,7 @@
 <section class="payment-section">
     <h2>💵 Receive Udhaar Payment</h2>
 
-    <form action="{{ url_for('pay_udhaar_route') }}" method="POST">
+    <form id="payUdhaarForm" action="{{ url_for('pay_udhaar_route') }}" method="POST">
 
         <select name="customer_id" required>
             <option value="">Select Customer</option>
